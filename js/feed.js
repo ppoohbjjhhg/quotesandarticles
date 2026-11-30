@@ -1,8 +1,7 @@
 (() => {
-  const S = Auth.session();
-  if (!S) { location.replace(`login.html${location.search}`); return; }
-  const admin = S.role === 'admin', reader = S.role === 'reader', logged = admin || reader, uid = S.uid;
-  if (logged && !S.token) { Auth.logout(); return; }
+  const S = Auth.session() || { role: 'guest' };
+  const admin = S.role === 'admin', logged = admin, uid = S.uid;
+  if (admin && !S.token) { Auth.logout(); return; }
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -17,12 +16,6 @@
   // Para evoluir os requisitos no futuro, mude só os números de 'min' abaixo.
   const LEVELS = [{ k: 'novato', n: 'Novato', min: 0 }, { k: 'bronze', n: 'Bronze', min: 10 }, { k: 'prata', n: 'Prata', min: 20 }, { k: 'ouro', n: 'Ouro', min: 35 }, { k: 'diamante', n: 'Diamante', min: 50 }, { k: 'lendario', n: 'Lendário', min: 70 }];
   const LC = { novato: '#8896AB', bronze: '#B8742F', prata: '#7C8794', ouro: '#C48A00', diamante: '#2F9FD0', lendario: '#A23FE8' };
-  const POST_BADGES = [
-    { min: 1, n: 'Primeira publicação', i: 'file' },
-    { min: 5, n: 'Autor em ascensão', i: 'note' },
-    { min: 10, n: 'Autor dedicado', i: 'book' },
-    { min: 25, n: 'Autor destaque', i: 'crown' }
-  ];
   const NAV = [['all', 'home', 'Início'], ['quote', 'quote', 'Quotes'], ['nota', 'note', 'Notas'], ['estudo', 'book', 'Estudos'], ['artigo', 'file', 'Artigos'], ['ranking', 'trophy', 'Ranking']];
   if (logged) NAV.push(['saved', 'save', 'Salvos'], ['profile', 'user', 'Perfil']);
   const AUTHOR = { name: 'Pedro Henrique', handle: '@henrique' }, MAX = 5, GIF_MAX = 6 * 1024 * 1024, NAME_RE = /^[A-Za-zÀ-ÿ0-9]{5,}$/;
@@ -63,19 +56,22 @@
   function paintMe() {
     const c = myCard();
     $('#meName').textContent = c.display_name;
-    $('#meRole').textContent = admin ? 'CEO e administrador' : reader ? 'Leitor' : 'Sem conta';
+    $('#meRole').textContent = admin ? 'CEO e administrador' : 'Visitante';
     $('#meAv').innerHTML = av(c, 'x', false);
     if (logged) $('#cAv').innerHTML = av(c, 'x', false);
   }
-  const needAccount = () => { if (logged) return false; if (confirm('Entre ou crie uma conta para interagir. Ir para o login?')) Auth.logout(); return true; };
+  const needAccount = () => { if (admin) return false; if (confirm('Esta ação é exclusiva do administrador. Abrir o acesso administrativo?')) Auth.logout(); return true; };
   function bump() {   // recalcula pontos e avisa quando o leitor sobe de nível
     const before = logged ? levelOf(uid).min : 0; computeStats();
-    if (reader) { const l = levelOf(uid); if (l.min > before) UI.toast(`Você subiu para ${l.n} e ganhou uma moldura nova!`); }
+    if (admin) { const l = levelOf(uid); if (l.min > before) UI.toast(`Você subiu para ${l.n} e ganhou uma moldura nova!`); }
   }
 
   // ---- estrutura fixa e navegação
   $('#links').innerHTML = NAV.map(([k, i, l]) => `<button class="nav-link${k === 'all' ? ' on' : ''}" data-cat="${k}">${UI.icon(i)}<span>${l}</span></button>`).join('');
-  $('#logout').innerHTML = UI.icon('out'); $('#logout').onclick = Auth.logout;
+  $('#logout').innerHTML = UI.icon(admin ? 'out' : 'user');
+  $('#logout').title = admin ? 'Sair' : 'Acesso do administrador';
+  $('#logout').setAttribute('aria-label', $('#logout').title);
+  $('#logout').onclick = Auth.logout;
   $('#sIcon').innerHTML = UI.icon('search', 18);
   paintMe();
 
@@ -661,7 +657,7 @@
         <p class="likers" hidden></p>
         <div class="cmts" hidden>
           <div class="cmt-list"></div>
-          ${logged ? '<form class="cmt-form"><input class="input" maxlength="500" placeholder="Escreva um comentário…" required><button class="btn btn-primary" type="submit">Enviar</button></form>' : '<p class="cmt-hint">Entre ou crie uma conta para comentar.</p>'}
+          ${logged ? '<form class="cmt-form"><input class="input" maxlength="500" placeholder="Escreva um comentário…" required><button class="btn btn-primary" type="submit">Enviar</button></form>' : '<p class="cmt-hint">Comentários disponíveis apenas para o administrador.</p>'}
         </div>
       </div>`;
     refreshLike(el, p); renderComments(el, p.id);
@@ -919,7 +915,7 @@
 
   // ---- publicar
   const readFile = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
-  if (logged) {
+  if (admin) {
     $('#composer').hidden = false;
     $('#attach').innerHTML = UI.icon('image');
     $('#cfont').innerHTML = Object.entries(FONTS).map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
@@ -979,9 +975,8 @@
       const btn = $('#publish'); btn.disabled = true; btn.textContent = editing ? 'Salvando…' : 'Publicando…';
       try {
         const urls = [];
-        for (const s of imgs) urls.push(s.startsWith('data:') ? await DB.upload(s, reader ? uid : '') : s);
+        for (const s of imgs) urls.push(s.startsWith('data:') ? await DB.upload(s) : s);
         const body = { cat: newCat, title: $('#ctitle').hidden ? '' : $('#ctitle').value.trim(), text: $('#ctext').value.trim(), font, color, imgs: urls, img: null };
-        if (reader) body.author_id = uid;
         if (editing) {
           body.updated_at = new Date().toISOString();
           const u = await DB.update(editing.id, body);
@@ -991,12 +986,10 @@
         } else {
           const createdPost = await DB.add(body);
           posts.unshift(createdPost);
-          if (reader) publicationCounts[uid] = (publicationCounts[uid] || 0) + 1;
-          const badge = reader && POST_BADGES.find(b => b.min === publicationCounts[uid]);
           clearForm(); render();
           try {
             if (window.notifyPostCreated) await window.notifyPostCreated(createdPost);
-            UI.toast(badge ? `Novo selo: ${badge.n}!` : 'Publicado para todos');
+            UI.toast('Publicado para todos');
           } catch (error) {
             console.error('A publicação foi salva, mas as notificações falharam.', error);
             UI.toast('Publicado, mas não foi possível enviar as notificações.');

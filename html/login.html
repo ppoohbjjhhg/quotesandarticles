@@ -26,39 +26,8 @@
       <span>Quotes and Articles</span>
     </header>
 
-    <!-- Entrar -->
-    <form id="readerForm" class="lg-form">
-      <h1>Entrar</h1>
-      <p class="lg-sub">Bem-vindo de volta. Entre na sua conta.</p>
-      <input id="ruser" class="lg-in" required maxlength="20" autocomplete="username" autocapitalize="none" placeholder="Usuário" aria-label="Usuário">
-      <div class="pwrap">
-        <input id="rpass" class="lg-in" type="password" required autocomplete="current-password" placeholder="Senha" aria-label="Senha">
-      </div>
-      <div class="lg-row">
-        <label class="lg-check"><input type="checkbox" id="remember" checked><span></span>Lembrar de mim</label>
-        <button type="button" class="lg-link" id="forgot">Esqueci a senha</button>
-      </div>
-      <p class="lg-err" id="rerr" role="alert"></p>
-      <button class="lg-btn" type="submit">Entrar</button>
-      <p class="lg-alt">Não tem conta? <button type="button" class="lg-link" data-go="1">Criar conta</button></p>
-    </form>
-
-    <!-- Criar conta -->
-    <form id="signForm" class="lg-form" hidden>
-      <h1>Criar conta</h1>
-      <p class="lg-sub">Crie sua conta para curtir, salvar e comentar.</p>
-      <input id="suser" class="lg-in" required minlength="3" maxlength="20" autocomplete="username" autocapitalize="none" placeholder="Usuário (apenas letras)" aria-label="Usuário">
-      <input id="sname" class="lg-in" required maxlength="30" autocomplete="nickname" placeholder="Nome social (como quer aparecer)" aria-label="Nome social">
-      <div class="pwrap">
-        <input id="spass" class="lg-in" type="password" required minlength="5" maxlength="5" autocomplete="new-password" placeholder="Senha (5 letras ou números)" aria-label="Senha">
-      </div>
-      <p class="lg-err" id="serr" role="alert"></p>
-      <button class="lg-btn" type="submit">Criar conta</button>
-      <p class="lg-alt">Já tem conta? <button type="button" class="lg-link" data-go="0">Entrar</button></p>
-    </form>
-
     <!-- Administrador -->
-    <form id="adminForm" class="lg-form" hidden>
+    <form id="adminForm" class="lg-form">
       <h1>Administrador</h1>
       <p class="lg-sub">Acesso restrito ao CEO do acervo.</p>
       <div class="pwrap">
@@ -66,11 +35,11 @@
       </div>
       <p class="lg-err" id="err" role="alert"></p>
       <button class="lg-btn" type="submit">Entrar</button>
-      <p class="lg-alt"><button type="button" class="lg-link" data-go="0">← Voltar</button></p>
+      <p class="lg-alt"><a class="lg-link" href="../index.html">Voltar ao acervo</a></p>
     </form>
   </section>
 
-  <footer class="lg-foot">by Pedro Henrique Frutuoso · <button type="button" class="lg-link" id="toAdmin">Administrador</button></footer>
+  <footer class="lg-foot">by Pedro Henrique Frutuoso</footer>
 </main>
 <script src="../js/config.js"></script>
 <script src="../js/ui.js"></script>

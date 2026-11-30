@@ -4,22 +4,26 @@
 alter table public.posts
   add column if not exists author_id uuid references auth.users(id) on delete set null;
 
--- Leitores só podem criar, editar e apagar publicações próprias.
+-- Somente o administrador pode criar, editar e apagar publicações.
 drop policy if exists "leitor cria propria publicacao" on public.posts;
-create policy "leitor cria propria publicacao" on public.posts
+drop policy if exists "leitor cria propria publicacao" on public.posts;
+drop policy if exists "admin cria publicacao" on public.posts;
+create policy "admin cria publicacao" on public.posts
   for insert to authenticated
-  with check (author_id = auth.uid());
+  with check ((auth.jwt() ->> 'email') = 'admin@acervo.app');
 
 drop policy if exists "leitor edita propria publicacao" on public.posts;
-create policy "leitor edita propria publicacao" on public.posts
+drop policy if exists "admin edita publicacao" on public.posts;
+drop policy if exists "admin edita" on public.posts;
+create policy "admin edita publicacao" on public.posts
   for update to authenticated
-  using (author_id = auth.uid())
-  with check (author_id = auth.uid());
+  using ((auth.jwt() ->> 'email') = 'admin@acervo.app')
+  with check ((auth.jwt() ->> 'email') = 'admin@acervo.app');
 
 drop policy if exists "leitor apaga propria publicacao" on public.posts;
-create policy "leitor apaga propria publicacao" on public.posts
+create policy "admin apaga publicacao" on public.posts
   for delete to authenticated
-  using (author_id = auth.uid());
+  using ((auth.jwt() ->> 'email') = 'admin@acervo.app');
 
 grant insert, update, delete on public.posts to authenticated;
 
