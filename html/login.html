@@ -1,50 +1,175 @@
+
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0A1B33">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Quotes and Articles">
-<title>Entrar · Acervo</title>
-<link rel="manifest" href="../manifest.webmanifest">
-<link rel="icon" type="image/svg+xml" href="../favicon.svg">
-<link rel="apple-touch-icon" sizes="180x180" href="../img/pwa-icon-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/style.css">
-<link rel="stylesheet" href="../css/login.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0A1B33">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Quotes and Articles">
+
+  <title>Entrar · Acervo</title>
+
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="../img/pwa-icon-180.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/login.css">
+
+  <style>
+    .lg-form[hidden] {
+      display: none !important;
+    }
+
+    .lg-switch {
+      display: block;
+      width: 100%;
+      margin-top: 20px;
+      padding: 12px;
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      opacity: 0.7;
+      transition: opacity 0.2s ease;
+    }
+
+    .lg-switch:hover {
+      opacity: 1;
+      text-decoration: underline;
+    }
+
+    #readerForm:not([hidden]),
+    #adminForm:not([hidden]) {
+      animation: loginFade 0.3s ease;
+    }
+
+    @keyframes loginFade {
+      from {
+        opacity: 0;
+        transform: translateY(5px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
 </head>
+
 <body class="lg">
-<div class="lg-photo" aria-hidden="true"></div>
-<div class="lg-shade" aria-hidden="true"></div>
 
-<main class="lg-wrap">
-  <section class="lg-card" id="card">
-    <header class="lg-top">
-      <span>Quotes and Articles</span>
-    </header>
+  <div class="lg-photo" aria-hidden="true"></div>
+  <div class="lg-shade" aria-hidden="true"></div>
 
-    <!-- Administrador -->
-    <form id="adminForm" class="lg-form">
-      <h1>Administrador</h1>
-      <p class="lg-sub">Acesso restrito ao CEO do acervo.</p>
-      <div class="pwrap">
-        <input id="pw" class="lg-in" type="password" required autocomplete="current-password" placeholder="Senha de administrador" aria-label="Senha de administrador">
-      </div>
-      <p class="lg-err" id="err" role="alert"></p>
-      <button class="lg-btn" type="submit">Entrar</button>
-      <p class="lg-alt"><a class="lg-link" href="../index.html">Voltar ao acervo</a></p>
-    </form>
-  </section>
+  <main class="lg-wrap">
 
-  <footer class="lg-foot">by Pedro Henrique Frutuoso</footer>
-</main>
-<script src="../js/config.js"></script>
-<script src="../js/ui.js"></script>
-<script src="../js/auth.js"></script>
-<script src="../js/login.js"></script>
-<script src="../js/pwa.js"></script>
+    <section class="lg-card" id="card">
+
+      <header class="lg-top">
+        <span>Quotes and Articles</span>
+      </header>
+
+      <!-- Login do administrador -->
+      <form id="adminForm" class="lg-form">
+
+        <h1>Administrador</h1>
+
+        <p class="lg-sub">
+          Acesso restrito ao CEO do acervo.
+        </p>
+
+        <input
+          id="pw"
+          class="lg-in"
+          type="password"
+          required
+          autocomplete="current-password"
+          placeholder="Senha de administrador"
+          aria-label="Senha de administrador"
+        >
+
+        <p class="lg-err" id="err" role="alert"></p>
+
+        <button class="lg-btn" type="submit">
+          Entrar
+        </button>
+
+      </form>
+
+      <!-- Login do leitor -->
+      <form id="readerForm" class="lg-form" hidden>
+
+        <h1>Leitor</h1>
+
+        <p class="lg-sub">
+          Entre para acessar seu acervo.
+        </p>
+
+        <input
+          id="readerLogin"
+          class="lg-in"
+          type="text"
+          required
+          autocomplete="username"
+          placeholder="Login"
+          aria-label="Login do leitor"
+        >
+
+        <input
+          id="readerPassword"
+          class="lg-in"
+          type="password"
+          required
+          autocomplete="current-password"
+          placeholder="Senha"
+          aria-label="Senha do leitor"
+        >
+
+        <p
+          class="lg-err"
+          id="readerErr"
+          role="alert"
+        ></p>
+
+        <button class="lg-btn" type="submit">
+          Entrar
+        </button>
+
+      </form>
+
+      <!-- Alternar tipo de acesso -->
+      <button
+        id="switchLogin"
+        class="lg-switch"
+        type="button"
+      >
+        Entrar como leitor
+      </button>
+
+    </section>
+
+    <footer class="lg-foot">
+      by Pedro Henrique Frutuoso
+    </footer>
+
+  </main>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/login.js"></script>
+  <script src="../js/pwa.js"></script>
+
 </body>
 </html>
