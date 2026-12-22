@@ -58,5 +58,10 @@ const DB = (() => {
   async function remove(p) { await req(`/rest/v1/posts?id=eq.${q(p.id)}`, { method: 'DELETE', auth: true }); imgs(p).forEach(deleteImage); }
   const setAvatar = url => req('/rest/v1/profile', { method: 'POST', body: { id: 1, avatar: url }, auth: true, prefer: 'resolution=merge-duplicates,return=minimal' });
 
-  return { imgs, list, likes, comments, cards, profileBanners, publicationCounts, profile, myProfile, saveProfile, saves, save, unsave, like, unlike, addComment, delComment, upload, deleteImage, add, update, remove, setAvatar };
+  async function uploadClip(blob) {
+    const name = 'music-' + crypto.randomUUID() + '.wav';
+    await req('/storage/v1/object/images/'+name,{method:'POST',body:blob,auth:true,ct:'audio/wav'});
+    return C().SUPABASE_URL+'/storage/v1/object/public/images/'+name;
+  }
+  return { uploadClip, imgs, list, likes, comments, cards, profileBanners, publicationCounts, profile, myProfile, saveProfile, saves, save, unsave, like, unlike, addComment, delComment, upload, deleteImage, add, update, remove, setAvatar };
 })();

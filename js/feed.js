@@ -5,7 +5,7 @@
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  const CATS = { quote: { l: 'Quote', i: 'quote' }, nota: { l: 'Nota', i: 'note' }, estudo: { l: 'Estudo', i: 'book' }, artigo: { l: 'Artigo', i: 'file' } };
+  const CATS = { music: { l: 'Music', i: 'music' }, quote: { l: 'Quote', i: 'quote' }, nota: { l: 'Nota', i: 'note' }, estudo: { l: 'Estudo', i: 'book' }, artigo: { l: 'Artigo', i: 'file' } };
   const FONTS = { '': 'Padrão', serif: 'Serifa', mono: 'Mono', hand: 'Manuscrita', elegant: 'Elegante' };
   const COLORS = { '': 'Vidro', navy: 'Marinho', blue: 'Azul', sky: 'Céu', sand: 'Areia', mint: 'Menta', rose: 'Rosa', lilac: 'Lilás', peach: 'Pêssego', lemon: 'Limão', aqua: 'Água', coral: 'Coral', violet: 'Violeta', forest: 'Floresta', graphite: 'Grafite' };
   const SW = { '': '#ffffff', navy: '#0A1B33', blue: '#2D6CDF', sky: '#DCEAFF', sand: '#F5EBDD', mint: '#DDF3EA', rose: '#FBE3E8', lilac: '#E9E3FB', peach: '#FFE4D1', lemon: '#FFF6C7', aqua: '#D2F4F7', coral: '#E85D5D', violet: '#6D3FE0', forest: '#14532D', graphite: '#252A36' };
@@ -16,7 +16,7 @@
   // Para evoluir os requisitos no futuro, mude só os números de 'min' abaixo.
   const LEVELS = [{ k: 'novato', n: 'Novato', min: 0 }, { k: 'bronze', n: 'Bronze', min: 10 }, { k: 'prata', n: 'Prata', min: 20 }, { k: 'ouro', n: 'Ouro', min: 35 }, { k: 'diamante', n: 'Diamante', min: 50 }, { k: 'lendario', n: 'Lendário', min: 70 }];
   const LC = { novato: '#8896AB', bronze: '#B8742F', prata: '#7C8794', ouro: '#C48A00', diamante: '#2F9FD0', lendario: '#A23FE8' };
-  const NAV = [['all', 'home', 'Início'], ['quote', 'quote', 'Quotes'], ['nota', 'note', 'Notas'], ['estudo', 'book', 'Estudos'], ['artigo', 'file', 'Artigos'], ['ranking', 'trophy', 'Ranking']];
+  const NAV = [['all', 'home', 'Início'], ['quote', 'quote', 'Quotes'], ['nota', 'note', 'Notas'], ['estudo', 'book', 'Estudos'], ['artigo', 'file', 'Artigos'], ['music','music','Music'], ['ranking', 'trophy', 'Ranking']];
   if (admin) NAV.push(['central','user','Central de leitores']);
   if (logged) NAV.push(['saved', 'save', 'Salvos'], ['profile', 'user', 'Perfil']);
   const AUTHOR = { name: 'Pedro Henrique', handle: '@henrique' }, MAX = 5, GIF_MAX = 6 * 1024 * 1024, NAME_RE = /^[A-Za-zÀ-ÿ0-9]{5,}$/;
@@ -77,6 +77,7 @@
   paintMe();
 
   function showView(v) {
+    Music.stop();
     view = v;
     $('#profileView').hidden = !(v === 'profile' || v === 'user'); $('#rankView').hidden = v !== 'ranking';
     $('#tabs').hidden = v !== 'feed'; $('#feed').style.display = v === 'feed' ? 'grid' : 'none';
@@ -647,6 +648,7 @@
         <div class="p-top">${ulink(ac)}${ac.is_admin ? ceoBadge() : ''}<span>@${esc(ac.username || 'henrique')} · ${fmt(p.created_at)}${p.updated_at ? ` · <span title="Editado em ${esc(fmt(p.updated_at))}">editado</span>` : ''}</span><span class="tag">${UI.icon(C.i, 13)}${C.l}</span></div>
         ${p.title ? `<h2 class="p-title${fk}">${esc(p.title)}</h2>` : ''}
         ${p.text ? `<p class="p-text${fk} is-collapsed">${esc(p.text)}</p><button type="button" class="read-more" data-act="read-more" aria-expanded="false" hidden>Ler mais</button>` : ''}
+        ${p.music ? '<div class="music-player"></div>' : ''}
         ${carousel(DB.imgs(p))}
         <div class="acts">
           <span class="lk"></span>
@@ -662,11 +664,13 @@
           ${logged ? '<form class="cmt-form"><input class="input" maxlength="500" placeholder="Escreva um comentário…" required><button class="btn btn-primary" type="submit">Enviar</button></form>' : '<p class="cmt-hint">Entre para comentar.</p>'}
         </div>
       </div>`;
+    if (p.music) Music.mount(el.querySelector('.music-player'), p.music);
     refreshLike(el, p); renderComments(el, p.id);
     return el;
   }
 
   function render() {
+    Music.stop();
     if (view !== 'feed') return;
     const list = posts
       .filter(p => (cat === 'all' || (cat === 'saved' ? saves.has(p.id) : p.cat === cat)) && (tab === 'all' || (tab === 'img' ? DB.imgs(p).length : !DB.imgs(p).length)) && (!q || `${p.title} ${p.text}`.toLowerCase().includes(q)))
@@ -936,12 +940,15 @@
       $('#imgCount').textContent = imgs.length ? `${imgs.length}/${MAX}` : '';
     };
     const sync = () => {
-      $('#ctitle').hidden = !['estudo', 'artigo'].includes(newCat);
+      $('#ctitle').hidden = !['estudo', 'artigo','music'].includes(newCat);
+      $('#musicFields').hidden = newCat !== 'music';
+      if (newCat==='music') { $('#publish').disabled = !Music.read(); return }
       $('#publish').disabled = !($('#ctext').value.trim() || imgs.length);
     };
-    const clearForm = () => { $('#ctext').value = ''; $('#ctitle').value = ''; imgs = []; renderThumbs(); sync(); };
+    $('#musicFields').addEventListener('input',sync);
+    const clearForm = () => { Music.fill(); $('#ctext').value = ''; $('#ctitle').value = ''; imgs = []; renderThumbs(); sync(); };
     function startEdit(p) {
-      editing = p; newCat = p.cat; font = p.font || ''; color = p.color || ''; imgs = [...DB.imgs(p)];
+      Music.fill(p.music); editing = p; newCat = p.cat; font = p.font || ''; color = p.color || ''; imgs = [...DB.imgs(p)];
       $('#ctext').value = p.text || ''; $('#ctitle').value = p.title || '';
       buildCats(); applyStyle(); renderThumbs(); sync();
       $('#editFlag').hidden = false; $('#publish').textContent = 'Salvar alterações';
@@ -974,19 +981,29 @@
     });
 
     $('#publish').onclick = async () => {
+      let track = newCat==='music' ? Music.read() : null;
+      if (newCat==='music' && !track) return;
       const btn = $('#publish'); btn.disabled = true; btn.textContent = editing ? 'Salvando…' : 'Publicando…';
       try {
+        const originalEdit=editing;
+        if(track){
+          Music.resetPreview();
+          try {track=await Music.prepare(track)}
+          catch(e){UI.toast(e.message);return}
+          if(editing!==originalEdit)return;
+        }
         const urls = [];
         for (const s of imgs) urls.push(s.startsWith('data:') ? await DB.upload(s) : s);
+        if ((newCat==='music') !== Boolean(track)) return UI.toast('O modelo mudou. Confira e publique novamente.');
         const body = { cat: newCat, title: $('#ctitle').hidden ? '' : $('#ctitle').value.trim(), text: $('#ctext').value.trim(), font, color, imgs: urls, img: null };
         if (editing) {
           body.updated_at = new Date().toISOString();
-          const u = await DB.update(editing.id, body);
+          const u = Music.unpack(await DB.update(editing.id, track ? Music.pack(body,track) : body));
           DB.imgs(editing).filter(x => !urls.includes(x)).forEach(DB.deleteImage);
           posts = posts.map(x => x.id === u.id ? u : x);
           stopEdit(); render(); UI.toast('Alterações salvas');
         } else {
-          const createdPost = await DB.add(body);
+          const createdPost = Music.unpack(await DB.add(track ? Music.pack(body,track) : body));
           posts.unshift(createdPost);
           clearForm(); render();
           try {
@@ -1031,7 +1048,7 @@
         DB.publicationCounts().catch(() => null)
       ]);
       const banners = await DB.profileBanners().catch(() => []);
-      posts = ps;
+      posts = ps.map(Music.unpack);
       ls.forEach(l => (likes[l.post_id] = likes[l.post_id] || []).push(l.user_id));
       cs.forEach(c => (comments[c.post_id] = comments[c.post_id] || []).push(c));
       cd.forEach(c => { cards[c.id] = c; });

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'acervo-pwa-v4';
+const CACHE_NAME = 'acervo-pwa-v12';
 const APP_SHELL = [
   '',
   'index.html',
@@ -10,10 +10,11 @@ const APP_SHELL = [
   'css/login.css',
   'js/config.js',
   'js/ui.js',
+  'js/ambient.js',
   'js/auth.js',
   'js/db.js',
   'js/login.js',
-  'js/feed.js', 'js/admin.js', 'js/presence.js', 'css/admin.css',
+  'js/feed.js', 'js/music.js', 'css/music.css', 'img/equalizer.gif', 'js/admin.js', 'js/presence.js', 'css/admin.css',
   'js/pwa.js',
   'img/login-bg.jpg',
   'img/pwa-icon-180.png',
