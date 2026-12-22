@@ -1,9 +1,10 @@
 
 // Redirecionar usuários autenticados
-if (Auth.session()) {
+Auth.ready.then(s => { if (s) {
   location.replace(`feed.html${location.search}`);
 }
 
+}).catch(() => showError("Não foi possível validar a sessão. Tente novamente."));
 // Elementos da página
 const $ = id => document.getElementById(id);
 
@@ -14,7 +15,20 @@ const readerError = $('readerErr');
 const card = $('card');
 const switchLogin = $('switchLogin');
 
-let readerMode = false;
+let readerMode = false, creating = false;
+function mode(value) {
+  creating = value;
+  $('register').hidden = !readerMode;
+  $('register').textContent = creating ? 'Já tenho conta' : 'Criar conta';
+  $('socialName').hidden = !creating;
+  $('socialName').required = creating;
+  $('readerPassword').autocomplete = creating ? 'new-password' : 'current-password';
+  readerForm.querySelector('h1').textContent = creating ? 'Criar conta' : 'Leitor';
+  readerForm.querySelector('.lg-sub').textContent = creating ? 'Login de 3 a 20 letras e senha de pelo menos 8 caracteres.' : 'Entre para acessar seu acervo.';
+  readerForm.querySelector('[type=submit]').textContent = creating ? 'Cadastrar' : 'Entrar';
+  readerError.textContent = '';
+}
+$('register').onclick = () => mode(!creating);
 
 // Exibir mensagens de erro
 const showError = (msg, target = error) => {
@@ -39,7 +53,7 @@ const go = () => {
 // Alternar entre administrador e leitor
 switchLogin.addEventListener('click', () => {
 
-  readerMode = !readerMode;
+  readerMode = !readerMode; mode(false);
 
   form.hidden = readerMode;
   readerForm.hidden = !readerMode;
@@ -71,7 +85,7 @@ form.addEventListener('submit', async e => {
 
   const button = form.querySelector('button[type="submit"]');
 
-  button.disabled = true;
+  switchLogin.disabled = $('register').disabled = button.disabled = true;
   button.textContent = 'Entrando...';
 
   try {
@@ -92,8 +106,8 @@ form.addEventListener('submit', async e => {
 
   } finally {
 
-    button.disabled = false;
-    button.textContent = 'Entrar';
+    switchLogin.disabled = $('register').disabled = button.disabled = false;
+    button.textContent = creating ? 'Cadastrar' : 'Entrar';
 
   }
 
@@ -122,30 +136,16 @@ readerForm.addEventListener('submit', async e => {
 
   }
 
-  button.disabled = true;
+  switchLogin.disabled = $('register').disabled = button.disabled = true;
   button.textContent = 'Entrando...';
 
   try {
 
-    if (typeof Auth.loginReader !== 'function') {
-
-      return showError(
-        'Acesso de leitores ainda não configurado.',
-        readerError
-      );
-
-    }
-
-    if (await Auth.loginReader(login, password)) {
-      return go();
-    }
-
-    showError(
-      'Login ou senha incorretos.',
-      readerError
-    );
-
-  } catch {
+    const name = $('socialName').value.trim();
+    if (creating && (!name || !/^[a-z]{3,20}$/i.test(login) || password.length < 8))
+      return showError('Confira o nome, o login e o tamanho da senha.',readerError);
+    if (creating ? await Auth.signup(name,login,password) : await Auth.loginReader(login,password)) return go();
+    showError(creating ? 'Cadastro indisponível. Confira o login e a senha ou tente entrar.' : 'Login ou senha incorretos.',readerError);  } catch {
 
     showError(
       'Não foi possível conectar.',
@@ -154,8 +154,8 @@ readerForm.addEventListener('submit', async e => {
 
   } finally {
 
-    button.disabled = false;
-    button.textContent = 'Entrar';
+    switchLogin.disabled = $('register').disabled = button.disabled = false;
+    button.textContent = creating ? 'Cadastrar' : 'Entrar';
 
   }
 

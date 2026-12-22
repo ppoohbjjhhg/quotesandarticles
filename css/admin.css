@@ -1,0 +1,25 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap');
+#central{margin:auto;width:min(1100px,96vw);max-height:92dvh;padding:clamp(14px,3vw,34px);border:1px solid white;border-radius:24px;background:#f5f9fff2;backdrop-filter:blur(24px);color:#102440;font:400 14px/1.55 Montserrat,sans-serif;overflow:auto;overflow-wrap:anywhere}
+#central::backdrop{background:#09183280;backdrop-filter:blur(5px)}
+#central :is(header,form,.pages){display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}
+#central :is(button,input,select){background:white;border:1px solid #17336020;border-radius:12px;padding:10px;color:#17498b;font:inherit;max-width:100%}
+#central button{cursor:pointer;margin:4px}
+#central button:disabled{opacity:.45}
+#central :is(p,h3){margin:12px 0}
+#central :is(.metrics,.charts){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px;margin:18px 0}
+#central .metrics{grid-template-columns:repeat(4,1fr)}
+#central :is(.metrics div,section,article){background:#ffffffad;padding:14px;border-radius:16px;min-width:0}
+#central strong{display:block;font-size:26px}
+#central .plot{height:112px;display:flex;align-items:end;gap:2px}
+#central .plot button{background:#3268b7;border:none;border-radius:5px 5px 0 0;flex:1;padding:0;margin:0}
+#central small{display:block;margin-top:6px}
+#central .scroll,.side .links{overflow:auto}
+#central table{width:100%;white-space:nowrap;text-align:left}
+#central :is(td,th){padding:10px;border-bottom:1px solid #12224016}
+#central tbody tr:hover{background:white;cursor:pointer}
+#central td:last-child:before{content:'';display:inline-block;border-radius:50%;width:9px;height:9px;margin-right:5px;background:var(--dot)}
+#central .Online{--dot:#139662}
+#central .Inativo{--dot:#eab72c}
+#central .Offline{--dot:#97a2b4}
+#central .plot button[class]{background:var(--dot)}
+@media(max-width:650px){#central .metrics{grid-template-columns:1fr 1fr}.side .links{justify-content:flex-start}.side .nav-link{flex-shrink:0}#central form>*{flex:1 1 135px}}

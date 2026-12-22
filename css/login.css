@@ -373,3 +373,7 @@ body.lg {
     margin-bottom: .85rem;
   }
 }
+#register[hidden],#socialName[hidden]{display:none!important}
+body:has(#socialName:not([hidden])){overflow-y:auto}
+
+.lg-card{overflow-y:auto;scrollbar-width:thin}
