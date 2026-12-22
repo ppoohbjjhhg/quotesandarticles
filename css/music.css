@@ -1,0 +1,45 @@
+.music-fields:not([hidden]){display:grid;gap:.7rem;margin:.65rem 0;padding:1rem;border-radius:18px;background:#e5eef9;color:#162e51;font:500 .83rem/1.5 Montserrat,sans-serif}
+.music-fields label{display:grid;gap:.25rem;min-width:0}
+#musicListen{width:100%;min-width:0}
+#musicTest[hidden],#musicListen[hidden],#spotifyModeLabel[hidden]{display:none!important}
+#spotifyMode{width:100%;padding:.7rem;border:1px solid #c4d3e7;border-radius:12px;background:#ffffffdd;color:inherit;font:inherit}
+#musicStart:disabled{opacity:.58}
+.music-fields input{width:100%;min-width:0;padding:.7rem;border:1px solid #c4d3e7;background:#ffffffdd;border-radius:12px;font:inherit;color:inherit}
+.music-fields img{width:140px;max-width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px}
+.music-player{container-type:inline-size;margin:1rem 0;overflow:hidden;border-radius:20px;background:linear-gradient(125deg,#293849,#101725);color:#fff;border:1px solid #ffffff26;box-shadow:0 8px 22px #06111f24}
+.music-stage iframe{display:block;width:100%;height:auto;aspect-ratio:16/9;min-height:200px;border:0}
+.spotify-track .music-stage iframe{height:152px;min-height:0;aspect-ratio:auto}
+.spotify-track .music-stage:not([hidden]){min-height:152px;background:#192537}
+.music-bar button:disabled{opacity:.55;cursor:wait}
+.music-bar{display:grid;grid-template-columns:86px minmax(0,1fr) 46px;align-items:center;gap:10px 16px;padding:16px;font:500 13px/1.4 Montserrat,system-ui,sans-serif}
+.music-cover{width:100%;aspect-ratio:1;object-fit:cover;border-radius:13px;box-shadow:0 4px 16px #0005;grid-row:1/3}
+.music-details{display:grid;gap:9px;min-width:0}
+.music-meta{display:flex;align-items:center;gap:6px}
+.music-meta b{letter-spacing:.14em;text-transform:uppercase;font-size:10px}
+.music-meta img{width:24px;filter:brightness(0) invert(1)}
+.music-meta time{margin-left:auto;font:12px ui-monospace,monospace;color:#d7e4f7}
+.music-bar progress{appearance:none;width:100%;height:4px;border:none;border-radius:8px;background:#ffffff30;overflow:hidden}
+.music-bar progress::-webkit-progress-bar{background:transparent}
+.music-bar progress::-webkit-progress-value{background:#a6d9ff}
+.music-bar progress::-moz-progress-bar{background:#a6d9ff}
+.music-bar a{color:#eee;font-size:12px;justify-self:start;text-decoration:none}
+.music-bar a:hover{text-decoration:underline}
+.music-bar button{display:grid;place-items:center;align-self:center;width:46px;height:46px;background:white;fill:#122238;border:none;border-radius:50%;cursor:pointer;transition:transform .2s}
+.music-bar button:hover{transform:scale(1.06)}
+.music-bar :focus-visible{outline:2px solid #a6d9ff;outline-offset:4px}
+.music-player:not(.is-playing) button rect,.music-player.is-playing button path{display:none}
+.music-bar small{grid-column:2/-1;color:#c3cfe1;font-size:12px;overflow-wrap:anywhere}
+.music-error small{color:#ffdbbc}
+.music-stage:not([hidden])+.music-bar{grid-template-columns:minmax(0,1fr) 46px}
+.music-stage:not([hidden])+.music-bar small{grid-column:1/-1}
+@container(max-width:360px){
+  .music-bar{grid-template-columns:54px minmax(0,1fr) 44px;padding:12px;gap:12px 10px}
+  .music-cover{grid-row:auto}
+  .music-bar small{grid-column:1/-1}
+  .music-meta{flex-wrap:wrap}
+  .music-meta time{font-size:10px}
+}
+.music-player [hidden],.music-fields[hidden],.music-fields [hidden]{display:none!important}
+.links{overflow:auto}
+.nav-link{flex-shrink:0}
+@media(prefers-reduced-motion:reduce){.music-meta img{display:none}.music-bar button{transition:none}}

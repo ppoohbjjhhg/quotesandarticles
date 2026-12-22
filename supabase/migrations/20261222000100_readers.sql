@@ -1,15 +1,5 @@
 begin;
-create schema acervo_private;
-revoke all on schema acervo_private from public, anon, authenticated;
-
-create table acervo_private.config (
-  singleton boolean primary key default true check(singleton),
-  owner_id uuid not null,
-  started timestamptz not null default now()
-);
-insert into acervo_private.config(owner_id)
-values ((select id from auth.users where email='admin@acervo.app' and email_confirmed_at is not null));
-
+update acervo_private.config set started=now() where singleton;
 create table acervo_private.events (
   id bigint generated always as identity primary key,
   reader uuid not null,
@@ -23,22 +13,9 @@ create table acervo_private.presence (
   seen timestamptz not null, active_at timestamptz, resumed timestamptz, ended boolean not null default false
 );
 create index on acervo_private.presence(reader,seen desc);
-alter table acervo_private.config enable row level security;
 alter table acervo_private.events enable row level security;
 alter table acervo_private.presence enable row level security;
 revoke all on all tables in schema acervo_private from public,anon,authenticated;
-
-create function public.acervo_session() returns boolean
-language sql stable security definer set search_path='' as $
-  select exists(select from auth.sessions s where s.user_id=auth.uid()
-    and s.id=(auth.jwt()->>'session_id')::uuid)
-$;
-
-create function public.acervo_admin() returns boolean
-language sql stable security definer set search_path='' as $$
-  select exists(select from acervo_private.config c join auth.sessions s on s.user_id=c.owner_id
-    where c.owner_id=auth.uid() and s.id=(auth.jwt()->>'session_id')::uuid)
-$$;
 
 create function acervo_private.record_session() returns trigger
 language plpgsql security definer set search_path='' as $$
@@ -130,9 +107,9 @@ begin
 end $$;
 
 revoke all on all tables in schema acervo_private from public,anon,authenticated;
-revoke execute on function public.acervo_session(),public.acervo_admin(),public.acervo_beat(boolean,boolean),
+revoke execute on function public.acervo_beat(boolean,boolean),
  public.acervo_panel(text,text,integer,text,integer,uuid,integer) from public,anon;
-grant execute on function public.acervo_session(),public.acervo_admin(),public.acervo_beat(boolean,boolean),
+grant execute on function public.acervo_beat(boolean,boolean),
  public.acervo_panel(text,text,integer,text,integer,uuid,integer) to authenticated;
 alter table public.posts enable row level security;
 create policy acervo_owner_insert on public.posts as restrictive for insert to authenticated with check(public.acervo_admin());

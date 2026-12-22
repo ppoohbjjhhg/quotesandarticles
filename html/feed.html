@@ -14,9 +14,26 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Newsreader:ital,wght@0,400;1,400&family=JetBrains+Mono:wght@400;600&family=Caveat:wght@500;700&family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/style.css">
-<link rel="stylesheet" href="../css/admin.css"></head>
+<link rel="stylesheet" href="../css/admin.css"><link rel="stylesheet" href="../css/music.css"></head>
 <body>
 <div class="orb a"></div><div class="orb b"></div>
+<dialog id="ambient" class="glass" aria-labelledby="ambientTitle">
+  <form method="dialog">
+    <h2 id="ambientTitle">Fundo do Acervo</h2>
+    <p>Escolha duas cores para o efeito de luz. A mudança aparece ao vivo.</p>
+    <div class="ambient-pair">
+      <label>Cor 1<input type="color" value="#2d6cdf" id="ambientA"></label>
+      <label>Cor 2<input type="color" value="#0a1b33" id="ambientB"></label>
+    </div>
+    <label class="ambient-loop"><input type="checkbox" id="ambientLoop" checked> Alternar lentamente</label>
+    <button class="ambient-reset" type="button">Restaurar fundo original</button>
+    <div class="ambient-actions">
+      <button class="btn btn-ghost" type="button">Cancelar</button>
+      <button class="btn btn-primary" type="submit">Salvar</button>
+    </div>
+  </form>
+</dialog>
+<script src="../js/ambient.js" defer></script>
 <div class="shell">
   <nav class="side glass" aria-label="Seções">
     <div class="brand"><span class="mark sm" aria-hidden="true">“</span><strong>Acervo</strong></div>
@@ -30,7 +47,10 @@
 
   <main class="col">
     <header class="col-head glass">
-      <h1 id="title">Início</h1>
+      <div class="ambient-heading">
+        <h1 id="title">Início</h1>
+        <button type="button" id="ambientOpen" aria-haspopup="dialog" aria-controls="ambient"><span aria-hidden="true"></span>Fundo</button>
+      </div>
       <div class="tabs" id="tabs">
         <button class="tab on" data-tab="all">Posts</button>
         <button class="tab" data-tab="img">Imagens</button>
@@ -45,6 +65,24 @@
         <div class="chips" id="cats"></div>
         <div class="draft" id="draft">
           <input class="plain" id="ctitle" maxlength="90" placeholder="Título" hidden>
+          <div id="musicFields" class="music-fields" hidden>
+            <label>Link do YouTube ou faixa do Spotify<input type="url" id="musicLink" placeholder="https://open.spotify.com/track/…"></label>
+            <label id="spotifyModeLabel" hidden>Trecho da música
+              <select id="spotifyMode">
+                <option value="native">Prévia do Spotify</option>
+                <option value="custom">Trecho personalizado · até 30 s</option>
+              </select>
+            </label>
+            <label>Começar em (min:seg)<input id="musicStart" value="0:00" placeholder="1:25" aria-describedby="musicHint"></label>
+            <label>Arquivo autorizado de áudio ou vídeo<input id="musicFile" type="file" accept="audio/*,video/mp4,video/webm"></label>
+            <small>O arquivo tem prioridade. Só o trecho de até 30 s será enviado e ficará público. Para mudar o início depois, selecione o original novamente.</small>
+            <label>Ou link direto de áudio ou vídeo<input id="musicAudio" type="url" placeholder="https://…/musica.mp3"></label>
+            <small>Sem arquivo ou link direto, toca o player oficial. No Spotify, o serviço escolhe o trecho disponível.</small>
+            <button type="button" class="btn btn-ghost" id="musicTest">Testar trecho</button>
+            <audio id="musicListen" controls hidden></audio>
+            <img id="musicPreview" hidden alt="Prévia da capa">
+            <small id="musicHint" aria-live="polite"></small>
+          </div>
           <textarea class="plain" id="ctext" rows="3" placeholder="O que você quer registrar?"></textarea>
         </div>
         <div class="thumbs" id="thumbs" hidden></div>
@@ -149,7 +187,7 @@
 <script src="../js/ui.js"></script>
 <script src="../js/auth.js"></script>
 <script src="../js/db.js"></script>
-<script src="../js/presence.js"></script><script src="../js/admin.js"></script><script src="../js/feed.js"></script>
+<script src="../js/presence.js"></script><script src="../js/admin.js"></script><script src="../js/music.js"></script><script src="../js/feed.js"></script>
 <script src="../js/pwa.js"></script>
 </body>
 </html>
