@@ -1,6 +1,6 @@
-(() => {
-  const S = Auth.session() || { role: 'guest' };
-  const admin = S.role === 'admin', logged = admin, uid = S.uid;
+(async () => {
+  const S = (await Auth.ready.catch(() => { UI.toast("Sessão indisponível. Tente novamente."); return null })) || { role: 'guest' };
+  const admin = S.role === 'admin', logged = admin || S.role === 'reader', uid = S.uid;
   if (admin && !S.token) { Auth.logout(); return; }
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -17,6 +17,7 @@
   const LEVELS = [{ k: 'novato', n: 'Novato', min: 0 }, { k: 'bronze', n: 'Bronze', min: 10 }, { k: 'prata', n: 'Prata', min: 20 }, { k: 'ouro', n: 'Ouro', min: 35 }, { k: 'diamante', n: 'Diamante', min: 50 }, { k: 'lendario', n: 'Lendário', min: 70 }];
   const LC = { novato: '#8896AB', bronze: '#B8742F', prata: '#7C8794', ouro: '#C48A00', diamante: '#2F9FD0', lendario: '#A23FE8' };
   const NAV = [['all', 'home', 'Início'], ['quote', 'quote', 'Quotes'], ['nota', 'note', 'Notas'], ['estudo', 'book', 'Estudos'], ['artigo', 'file', 'Artigos'], ['ranking', 'trophy', 'Ranking']];
+  if (admin) NAV.push(['central','user','Central de leitores']);
   if (logged) NAV.push(['saved', 'save', 'Salvos'], ['profile', 'user', 'Perfil']);
   const AUTHOR = { name: 'Pedro Henrique', handle: '@henrique' }, MAX = 5, GIF_MAX = 6 * 1024 * 1024, NAME_RE = /^[A-Za-zÀ-ÿ0-9]{5,}$/;
 
@@ -56,20 +57,20 @@
   function paintMe() {
     const c = myCard();
     $('#meName').textContent = c.display_name;
-    $('#meRole').textContent = admin ? 'CEO e administrador' : 'Visitante';
+    $('#meRole').textContent = admin ? 'CEO e administrador' : logged ? 'Leitor' : 'Visitante';
     $('#meAv').innerHTML = av(c, 'x', false);
     if (logged) $('#cAv').innerHTML = av(c, 'x', false);
   }
-  const needAccount = () => { if (admin) return false; if (confirm('Esta ação é exclusiva do administrador. Abrir o acesso administrativo?')) Auth.logout(); return true; };
+  const needAccount = () => { if (logged) return false; if (confirm('Entre ou crie uma conta para interagir. Abrir login?')) Auth.logout(); return true; };
   function bump() {   // recalcula pontos e avisa quando o leitor sobe de nível
     const before = logged ? levelOf(uid).min : 0; computeStats();
-    if (admin) { const l = levelOf(uid); if (l.min > before) UI.toast(`Você subiu para ${l.n} e ganhou uma moldura nova!`); }
+    if (logged && !admin) { const l = levelOf(uid); if (l.min > before) UI.toast(`Você subiu para ${l.n} e ganhou uma moldura nova!`); }
   }
 
   // ---- estrutura fixa e navegação
-  $('#links').innerHTML = NAV.map(([k, i, l]) => `<button class="nav-link${k === 'all' ? ' on' : ''}" data-cat="${k}">${UI.icon(i)}<span>${l}</span></button>`).join('');
-  $('#logout').innerHTML = UI.icon(admin ? 'out' : 'user');
-  $('#logout').title = admin ? 'Sair' : 'Acesso do administrador';
+  $('#links').innerHTML = NAV.map(([k, i, l]) => `<button aria-label="${l}" class="nav-link${k === 'all' ? ' on' : ''}" data-cat="${k}">${UI.icon(i)}<span>${l}</span></button>`).join('');
+  $('#logout').innerHTML = UI.icon(logged ? 'out' : 'user');
+  $('#logout').title = logged ? 'Sair' : 'Entrar';
   $('#logout').setAttribute('aria-label', $('#logout').title);
   $('#logout').onclick = Auth.logout;
   $('#sIcon').innerHTML = UI.icon('search', 18);
@@ -79,9 +80,10 @@
     view = v;
     $('#profileView').hidden = !(v === 'profile' || v === 'user'); $('#rankView').hidden = v !== 'ranking';
     $('#tabs').hidden = v !== 'feed'; $('#feed').style.display = v === 'feed' ? 'grid' : 'none';
-    if (logged) $('#composer').hidden = v !== 'feed';
+    if (admin) $('#composer').hidden = v !== 'feed';
   }
   function navTo(k) {
+    if (k === "central") return admin && ReaderPanel.open();
     cat = k;
     document.querySelectorAll('.nav-link').forEach(x => x.classList.toggle('on', x.dataset.cat === k));
     $('#title').textContent = (NAV.find(n => n[0] === k) || [])[2] || 'Início';
@@ -636,7 +638,7 @@
 
   function card(p) {
     const C = CATS[p.cat] || CATS.nota, fk = p.font && FONTS[p.font] ? ' f-' + p.font : '', ck = p.color && COLORS[p.color] ? ' has-pc pc-' + p.color : '', ac = p.author_id ? who(p.author_id) : adminCard();
-    const canManage = admin || p.author_id === uid;
+    const canManage = admin;
     const el = document.createElement('article');
     el.className = 'post glass reveal' + ck; el.dataset.cat = p.cat; el.dataset.id = p.id;
     el.innerHTML = `
@@ -657,7 +659,7 @@
         <p class="likers" hidden></p>
         <div class="cmts" hidden>
           <div class="cmt-list"></div>
-          ${logged ? '<form class="cmt-form"><input class="input" maxlength="500" placeholder="Escreva um comentário…" required><button class="btn btn-primary" type="submit">Enviar</button></form>' : '<p class="cmt-hint">Comentários disponíveis apenas para o administrador.</p>'}
+          ${logged ? '<form class="cmt-form"><input class="input" maxlength="500" placeholder="Escreva um comentário…" required><button class="btn btn-primary" type="submit">Enviar</button></form>' : '<p class="cmt-hint">Entre para comentar.</p>'}
         </div>
       </div>`;
     refreshLike(el, p); renderComments(el, p.id);
@@ -723,9 +725,9 @@
       if (!confirm('Apagar este comentário?')) return;
       try { await DB.delComment(cid); comments[id] = (comments[id] || []).filter(c => c.id !== cid); bump(); renderComments(el, id); }
       catch { UI.toast('Não foi possível apagar.'); }
-    } else if (act === 'edit' && (admin || p.author_id === uid)) {
+    } else if (act === 'edit' && (admin)) {
       startEdit(p);
-    } else if (act === 'del' && (admin || p.author_id === uid) && confirm('Excluir esta publicação?')) {
+    } else if (act === 'del' && (admin) && confirm('Excluir esta publicação?')) {
       try { await DB.remove(p); posts = posts.filter(x => x.id !== id); render(); UI.toast('Excluído'); }
       catch { UI.toast('Não foi possível excluir esta publicação.'); }
     }

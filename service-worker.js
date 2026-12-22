@@ -1,4 +1,4 @@
-const CACHE_NAME = 'acervo-pwa-v3';
+const CACHE_NAME = 'acervo-pwa-v4';
 const APP_SHELL = [
   '',
   'index.html',
@@ -13,7 +13,7 @@ const APP_SHELL = [
   'js/auth.js',
   'js/db.js',
   'js/login.js',
-  'js/feed.js',
+  'js/feed.js', 'js/admin.js', 'js/presence.js', 'css/admin.css',
   'js/pwa.js',
   'img/login-bg.jpg',
   'img/pwa-icon-180.png',
@@ -24,7 +24,7 @@ const APP_SHELL = [
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(APP_SHELL))
+      .then(cache => cache.addAll(APP_SHELL.map(url => new Request(url,{cache:"reload"}))))
       .then(() => self.skipWaiting())
   );
 });
@@ -42,12 +42,13 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
 
+  if (!APP_SHELL.includes(url.origin + url.pathname) || request.headers.has('Authorization')) return;
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
       try {
         const response = await fetch(request);
-        if (response.ok) cache.put(request, response.clone());
+
         return response;
       } catch {
         return await cache.match(request, { ignoreSearch: true })
@@ -61,7 +62,7 @@ self.addEventListener('fetch', event => {
     const cache = await caches.open(CACHE_NAME);
     try {
       const response = await fetch(request);
-      if (response.ok) cache.put(request, response.clone());
+
       return response;
     } catch (error) {
       const cached = await cache.match(request, { ignoreSearch: true });

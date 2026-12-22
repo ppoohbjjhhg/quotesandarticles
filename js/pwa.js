@@ -1,9 +1,9 @@
-(() => {
+(async () => {
   if (!('serviceWorker' in navigator)) return;
   const scriptUrl = document.currentScript?.src;
   if (!scriptUrl) return;
 
-  const registration = navigator.serviceWorker.register(new URL('../service-worker.js', scriptUrl))
+  const registration = navigator.serviceWorker.register(new URL('../service-worker.js', scriptUrl), {updateViaCache:"none"})
     .catch(error => {
       console.error('Não foi possível registrar o service worker do Quotes and Articles.', error);
       throw error;
@@ -58,6 +58,7 @@
     });
   }
 
+  await Auth.ready.catch(()=>{});
   const session = typeof Auth === 'undefined' ? null : Auth.session();
   window.notifyPostCreated = async post => {
     const response = await fetch(`${window.CONFIG.SUPABASE_URL}/functions/v1/send-post-notification`, {
